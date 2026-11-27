@@ -24,7 +24,7 @@
         </p>
         <div class="lp-actions">
             <a href="{{ url_for('register') }}" class="lp-btn">Create free account</a>
-            <a href="#" class="lp-btn">See how it works</a>
+            <button type="button" class="lp-btn" id="how-it-works-btn">See how it works</button>
         </div>
     </div>
 
@@ -96,4 +96,55 @@
     </div>
 </section>
 
+<div class="lp-modal" id="video-modal" hidden>
+    <div class="lp-modal-dialog" role="dialog" aria-modal="true" aria-label="How Spendly works">
+        <button type="button" class="lp-modal-close" id="video-modal-close" aria-label="Close video">&times;</button>
+        <div class="lp-modal-video">
+            <iframe id="video-modal-frame" title="How Spendly works"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    // Placeholder video — replace the ID with your own YouTube video.
+    var VIDEO_URL = "https://www.youtube-nocookie.com/embed/M7lc1UVf-VE?autoplay=1&rel=0";
+
+    var modal = document.getElementById("video-modal");
+    var frame = document.getElementById("video-modal-frame");
+    var openBtn = document.getElementById("how-it-works-btn");
+    var closeBtn = document.getElementById("video-modal-close");
+
+    function openModal() {
+        frame.src = VIDEO_URL;
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+        closeBtn.focus();
+    }
+
+    function closeModal() {
+        modal.hidden = true;
+        frame.src = "";  // unloading the iframe stops playback
+        document.body.style.overflow = "";
+        openBtn.focus();
+    }
+
+    openBtn.addEventListener("click", openModal);
+    closeBtn.addEventListener("click", closeModal);
+
+    // Click on the dark overlay (outside the dialog) closes the modal
+    modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !modal.hidden) closeModal();
+    });
+})();
+</script>
 {% endblock %}
