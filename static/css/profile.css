@@ -1,0 +1,280 @@
+/* static/css/profile.css
+ * Profile page. Classes use the pf- prefix.
+ * Spacing on the 8px grid (4px for fine detail); type scale 12/14/16/20/24/32.
+ * Colors come only from the variables in style.css.
+ */
+
+.pf-page {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.pf-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.pf-muted { color: var(--ink-muted); }
+
+/* Icons: Lucide swaps each <i data-lucide> for an <svg> that keeps its class */
+
+.pf-icon-sm { width: 16px; height: 16px; flex-shrink: 0; }
+.pf-icon-md { width: 24px; height: 24px; flex-shrink: 0; color: var(--accent); }
+.pf-icon-lg { width: 32px; height: 32px; color: var(--ink-faint); }
+
+/* User info card */
+
+.pf-user {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 32px;
+}
+
+.pf-avatar {
+    flex-shrink: 0;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--paper-card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 24px;
+}
+
+.pf-user-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pf-user-name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 4px;
+}
+
+.pf-user-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+}
+
+.pf-user-meta.pf-muted { color: var(--ink-muted); }
+
+/* Summary stats */
+
+.pf-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.pf-stat {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 24px;
+}
+
+.pf-stat-icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background: var(--accent-light);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pf-stat-icon svg { width: 24px; height: 24px; }
+
+.pf-stat-body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pf-stat-label {
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.pf-stat-value {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Sections */
+
+.pf-grid {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.pf-section { padding: 24px; }
+
+.pf-section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+}
+
+.pf-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 32px 0;
+    color: var(--ink-muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Transactions table */
+
+.pf-table-wrap {
+    overflow-x: auto;
+    margin: 0 -24px;
+}
+
+.pf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.pf-table th {
+    text-align: left;
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.pf-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-soft);
+    white-space: nowrap;
+}
+
+.pf-table th:first-child,
+.pf-table td:first-child { padding-left: 24px; }
+
+.pf-table th:last-child,
+.pf-table td:last-child { padding-right: 24px; }
+
+.pf-table tbody tr:last-child td { border-bottom: none; }
+
+.pf-table tbody tr { transition: background-color 0.15s ease; }
+.pf-table tbody tr:hover { background: var(--paper); }
+
+.pf-table .pf-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+}
+
+.pf-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+}
+
+/* Category breakdown */
+
+.pf-cats {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.pf-cat-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.pf-cat-name { color: var(--ink-soft); }
+
+.pf-cat-amount {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.pf-bar {
+    height: 8px;
+    background: var(--paper-warm);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.pf-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+}
+
+/* Responsive: stack below 768px */
+
+@media (max-width: 1024px) {
+    .pf-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+    .pf-page { padding: 24px 16px 48px; gap: 16px; }
+    .pf-stats { grid-template-columns: 1fr; }
+    .pf-user { flex-direction: column; text-align: center; padding: 24px; }
+    .pf-user-meta { justify-content: center; }
+    .pf-user-name { font-size: 24px; }
+    .pf-section { padding: 16px; }
+    .pf-section-title { font-size: 20px; }
+    .pf-table-wrap { margin: 0 -16px; }
+    .pf-table th:first-child,
+    .pf-table td:first-child { padding-left: 16px; }
+    .pf-table th:last-child,
+    .pf-table td:last-child { padding-right: 16px; }
+}
