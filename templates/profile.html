@@ -1,0 +1,119 @@
+{# templates/profile.html #}
+{% extends "base.html" %}
+
+{% block title %}{{ user.name }} — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set initials = user.name.split()[:2] | map('first') | join | upper %}
+<div class="pf-page">
+
+    <section class="pf-card pf-user">
+        <div class="pf-avatar" aria-hidden="true">{{ initials or "?" }}</div>
+        <div class="pf-user-info">
+            <h1 class="pf-user-name">{{ user.name }}</h1>
+            <p class="pf-user-meta">
+                <i data-lucide="mail" class="pf-icon-sm" aria-hidden="true"></i>
+                <span>{{ user.email }}</span>
+            </p>
+            <p class="pf-user-meta pf-muted">
+                <i data-lucide="calendar" class="pf-icon-sm" aria-hidden="true"></i>
+                <span>Member since {{ user.member_since }}</span>
+            </p>
+        </div>
+    </section>
+
+    <section class="pf-stats" aria-label="Summary">
+        <div class="pf-card pf-stat">
+            <span class="pf-stat-icon"><i data-lucide="wallet" aria-hidden="true"></i></span>
+            <div class="pf-stat-body">
+                <span class="pf-stat-label">Total spent</span>
+                <span class="pf-stat-value">{{ stats.total_spent | inr }}</span>
+            </div>
+        </div>
+        <div class="pf-card pf-stat">
+            <span class="pf-stat-icon"><i data-lucide="receipt" aria-hidden="true"></i></span>
+            <div class="pf-stat-body">
+                <span class="pf-stat-label">Transactions</span>
+                <span class="pf-stat-value">{{ stats.transactions }}</span>
+            </div>
+        </div>
+        <div class="pf-card pf-stat">
+            <span class="pf-stat-icon"><i data-lucide="tag" aria-hidden="true"></i></span>
+            <div class="pf-stat-body">
+                <span class="pf-stat-label">Top category</span>
+                <span class="pf-stat-value">{{ stats.top_category }}</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="pf-grid">
+        <section class="pf-card pf-section">
+            <h2 class="pf-section-title">
+                <i data-lucide="list" class="pf-icon-md" aria-hidden="true"></i>
+                Recent transactions
+            </h2>
+            {% if transactions %}
+            <div class="pf-table-wrap">
+                <table class="pf-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th class="pf-num">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr>
+                            <td class="pf-muted">{{ t.date }}</td>
+                            <td>{{ t.description }}</td>
+                            <td><span class="pf-badge">{{ t.category }}</span></td>
+                            <td class="pf-num">{{ t.amount | inr }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="pf-empty">
+                <i data-lucide="inbox" class="pf-icon-lg" aria-hidden="true"></i>
+                <p>No expenses yet</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="pf-card pf-section">
+            <h2 class="pf-section-title">
+                <i data-lucide="pie-chart" class="pf-icon-md" aria-hidden="true"></i>
+                Spending by category
+            </h2>
+            {% if categories %}
+            <ul class="pf-cats">
+                {% for c in categories %}
+                <li>
+                    <div class="pf-cat-head">
+                        <span class="pf-cat-name">{{ c.name }}</span>
+                        <span class="pf-cat-amount">{{ c.amount | inr }}</span>
+                    </div>
+                    <div class="pf-bar" role="img" aria-label="{{ c.name }}: {{ c.percent }}% of spending">
+                        <div class="pf-bar-fill" style="width: {{ c.percent }}%"></div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="pf-empty">
+                <i data-lucide="inbox" class="pf-icon-lg" aria-hidden="true"></i>
+                <p>No expenses yet</p>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+</div>
+{% endblock %}

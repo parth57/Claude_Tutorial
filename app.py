@@ -83,6 +83,69 @@ def logout():
     return redirect(url_for("landing"))
 
 
+@app.route("/profile")
+def profile():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    # Sample data for the design step; a later step replaces this with real queries.
+    user = {
+        "name": session.get("user_name", ""),
+        "email": "demo@spendly.com",
+        "member_since": "November 2026",
+    }
+    transactions = [
+        {"date": "26 Nov 2026", "description": "Gift wrapping", "category": "Other", "amount": 200.0},
+        {"date": "22 Nov 2026", "description": "Dinner with friends", "category": "Food", "amount": 280.0},
+        {"date": "18 Nov 2026", "description": "New shoes", "category": "Shopping", "amount": 2499.0},
+        {"date": "14 Nov 2026", "description": "Movie tickets", "category": "Entertainment", "amount": 350.0},
+        {"date": "11 Nov 2026", "description": "Pharmacy", "category": "Health", "amount": 600.0},
+        {"date": "08 Nov 2026", "description": "Electricity bill", "category": "Bills", "amount": 1850.0},
+        {"date": "05 Nov 2026", "description": "Auto rickshaw to office", "category": "Transport", "amount": 120.0},
+        {"date": "02 Nov 2026", "description": "Groceries", "category": "Food", "amount": 450.0},
+    ]
+
+    totals = {}
+    for t in transactions:
+        totals[t["category"]] = totals.get(t["category"], 0) + t["amount"]
+    total_spent = sum(totals.values())
+    categories = [
+        {"name": name, "amount": amount, "percent": round(amount / total_spent * 100, 1)}
+        for name, amount in sorted(totals.items(), key=lambda kv: kv[1], reverse=True)
+    ]
+    stats = {
+        "total_spent": total_spent,
+        "transactions": len(transactions),
+        "top_category": categories[0]["name"] if categories else "—",
+    }
+
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        transactions=transactions,
+        categories=categories,
+    )
+
+
+@app.template_filter("inr")
+def format_inr(amount):
+    """Format a number as rupees with Indian digit grouping, e.g. ₹1,23,456.00."""
+    whole, frac = f"{amount:.2f}".split(".")
+    sign = "-" if whole.startswith("-") else ""
+    whole = whole.lstrip("-")
+    if len(whole) > 3:
+        head, tail = whole[:-3], whole[-3:]
+        groups = []
+        while len(head) > 2:
+            groups.insert(0, head[-2:])
+            head = head[:-2]
+        if head:
+            groups.insert(0, head)
+        whole = ",".join(groups) + "," + tail
+    return f"{sign}₹{whole}.{frac}"
+
+
 @app.route("/terms")
 def terms():
     return render_template("terms.html")
@@ -96,11 +159,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
-
 
 @app.route("/expenses/add")
 def add_expense():
