@@ -1,7 +1,9 @@
+import calendar
 import os
 import sqlite3
+from datetime import date, datetime
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
@@ -18,6 +20,44 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
 with app.app_context():
     init_db()
     seed_db()
+
+
+# ------------------------------------------------------------------ #
+# Date filter helpers                                                 #
+# ------------------------------------------------------------------ #
+
+def _parse_iso_date(value):
+    """Return a date for a YYYY-MM-DD string, or None if empty or malformed."""
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def _months_ago(d, n):
+    """Return the date n calendar months before d, clamping the day to the month's length."""
+    month_index = d.year * 12 + (d.month - 1) - n
+    year, month = divmod(month_index, 12)
+    month += 1
+    day = min(d.day, calendar.monthrange(year, month)[1])
+    return date(year, month, day)
+
+
+def _date_presets(today):
+    """Return the quick-select presets as a list of dicts with ISO date strings."""
+    month_start = today.replace(day=1)
+    month_end = today.replace(day=calendar.monthrange(today.year, today.month)[1])
+    return [
+        {"key": "this_month", "label": "This Month",
+         "date_from": month_start.isoformat(), "date_to": month_end.isoformat()},
+        {"key": "last_3", "label": "Last 3 Months",
+         "date_from": _months_ago(today, 3).isoformat(), "date_to": today.isoformat()},
+        {"key": "last_6", "label": "Last 6 Months",
+         "date_from": _months_ago(today, 6).isoformat(), "date_to": today.isoformat()},
+        {"key": "all", "label": "All Time", "date_from": None, "date_to": None},
+    ]
 
 
 # ------------------------------------------------------------------ #
@@ -100,12 +140,31 @@ def profile():
         session.clear()
         return redirect(url_for("login"))
 
+    # ---- Date filter ----
+    start = _parse_iso_date(request.args.get("date_from"))
+    end = _parse_iso_date(request.args.get("date_to"))
+    date_from = date_to = None
+    if start and end:
+        if start > end:
+            flash("Start date must be before end date.")
+        else:
+            date_from, date_to = start.isoformat(), end.isoformat()
+
+    presets = _date_presets(date.today())
+    active_preset = "custom"
+    for p in presets:
+        if p["date_from"] == date_from and p["date_to"] == date_to:
+            active_preset = p["key"]
+            break
+
     # ---- [SUBAGENT 1: transactions] BEGIN ----
-    transactions = get_recent_transactions(user["id"])
+    transactions = get_recent_transactions(
+        user["id"], date_from=date_from, date_to=date_to
+    )
     # ---- [SUBAGENT 1: transactions] END ----
 
     # ---- [SUBAGENT 2: summary] BEGIN ----
-    s = get_summary_stats(user["id"])
+    s = get_summary_stats(user["id"], date_from=date_from, date_to=date_to)
     stats = {
         "total_spent": s["total_spent"],
         "transactions": s["transaction_count"],
@@ -114,7 +173,9 @@ def profile():
     # ---- [SUBAGENT 2: summary] END ----
 
     # ---- [SUBAGENT 3: categories] BEGIN ----
-    categories = get_category_breakdown(user["id"])
+    categories = get_category_breakdown(
+        user["id"], date_from=date_from, date_to=date_to
+    )
     # ---- [SUBAGENT 3: categories] END ----
 
     return render_template(
@@ -123,6 +184,10 @@ def profile():
         stats=stats,
         transactions=transactions,
         categories=categories,
+        presets=presets,
+        active_preset=active_preset,
+        date_from=date_from,
+        date_to=date_to,
     )
 
 

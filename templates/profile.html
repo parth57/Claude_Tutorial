@@ -26,6 +26,42 @@
         </div>
     </section>
 
+    <section class="pf-card pf-filter" aria-label="Date filter">
+        {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+        <p class="pf-filter-error" role="alert">{{ message }}</p>
+        {% endfor %}
+        {% endwith %}
+
+        <div class="pf-filter-row">
+            <nav class="pf-presets" aria-label="Date presets">
+                {% for p in presets %}
+                {% if p.key == 'all' %}
+                {% set href = url_for('profile') %}
+                {% else %}
+                {% set href = url_for('profile', date_from=p.date_from, date_to=p.date_to) %}
+                {% endif %}
+                <a href="{{ href }}"
+                   class="pf-preset{% if active_preset == p.key %} is-active{% endif %}"
+                   {% if active_preset == p.key %}aria-current="page"{% endif %}>{{ p.label }}</a>
+                {% endfor %}
+            </nav>
+
+            <form method="get" action="{{ url_for('profile') }}"
+                  class="pf-filter-form{% if active_preset == 'custom' %} is-active{% endif %}">
+                <label class="pf-filter-field">
+                    <span>From</span>
+                    <input type="date" name="date_from" value="{{ date_from or '' }}" required>
+                </label>
+                <label class="pf-filter-field">
+                    <span>To</span>
+                    <input type="date" name="date_to" value="{{ date_to or '' }}" required>
+                </label>
+                <button type="submit" class="pf-filter-apply">Apply</button>
+            </form>
+        </div>
+    </section>
+
     <section class="pf-stats" aria-label="Summary">
         <div class="pf-card pf-stat">
             <span class="pf-stat-icon"><i data-lucide="wallet" aria-hidden="true"></i></span>
