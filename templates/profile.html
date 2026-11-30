@@ -100,8 +100,8 @@
                         <span class="pf-cat-name">{{ c.name }}</span>
                         <span class="pf-cat-amount">{{ c.amount | inr }}</span>
                     </div>
-                    <div class="pf-bar" role="img" aria-label="{{ c.name }}: {{ c.percent }}% of spending">
-                        <div class="pf-bar-fill" style="width: {{ c.percent }}%"></div>
+                    <div class="pf-bar" role="img" aria-label="{{ c.name }}: {{ c.pct }}% of spending">
+                        <div class="pf-bar-fill" style="width: {{ c.pct }}%"></div>
                     </div>
                 </li>
                 {% endfor %}

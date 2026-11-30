@@ -5,6 +5,12 @@ from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
+from database.queries import (
+    get_category_breakdown,
+    get_recent_transactions,
+    get_summary_stats,
+    get_user_by_id,
+)
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
@@ -88,36 +94,28 @@ def profile():
     if not session.get("user_id"):
         return redirect(url_for("login"))
 
-    # Sample data for the design step; a later step replaces this with real queries.
-    user = {
-        "name": session.get("user_name", ""),
-        "email": "demo@spendly.com",
-        "member_since": "November 2026",
-    }
-    transactions = [
-        {"date": "26 Nov 2026", "description": "Gift wrapping", "category": "Other", "amount": 200.0},
-        {"date": "22 Nov 2026", "description": "Dinner with friends", "category": "Food", "amount": 280.0},
-        {"date": "18 Nov 2026", "description": "New shoes", "category": "Shopping", "amount": 2499.0},
-        {"date": "14 Nov 2026", "description": "Movie tickets", "category": "Entertainment", "amount": 350.0},
-        {"date": "11 Nov 2026", "description": "Pharmacy", "category": "Health", "amount": 600.0},
-        {"date": "08 Nov 2026", "description": "Electricity bill", "category": "Bills", "amount": 1850.0},
-        {"date": "05 Nov 2026", "description": "Auto rickshaw to office", "category": "Transport", "amount": 120.0},
-        {"date": "02 Nov 2026", "description": "Groceries", "category": "Food", "amount": 450.0},
-    ]
+    user = get_user_by_id(session["user_id"])
+    if user is None:
+        # Stale session: the user row no longer exists (e.g. DB was reset).
+        session.clear()
+        return redirect(url_for("login"))
 
-    totals = {}
-    for t in transactions:
-        totals[t["category"]] = totals.get(t["category"], 0) + t["amount"]
-    total_spent = sum(totals.values())
-    categories = [
-        {"name": name, "amount": amount, "percent": round(amount / total_spent * 100, 1)}
-        for name, amount in sorted(totals.items(), key=lambda kv: kv[1], reverse=True)
-    ]
+    # ---- [SUBAGENT 1: transactions] BEGIN ----
+    transactions = get_recent_transactions(user["id"])
+    # ---- [SUBAGENT 1: transactions] END ----
+
+    # ---- [SUBAGENT 2: summary] BEGIN ----
+    s = get_summary_stats(user["id"])
     stats = {
-        "total_spent": total_spent,
-        "transactions": len(transactions),
-        "top_category": categories[0]["name"] if categories else "—",
+        "total_spent": s["total_spent"],
+        "transactions": s["transaction_count"],
+        "top_category": s["top_category"],
     }
+    # ---- [SUBAGENT 2: summary] END ----
+
+    # ---- [SUBAGENT 3: categories] BEGIN ----
+    categories = get_category_breakdown(user["id"])
+    # ---- [SUBAGENT 3: categories] END ----
 
     return render_template(
         "profile.html",
