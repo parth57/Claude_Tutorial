@@ -1,4 +1,4 @@
-"""Read-only query helpers for the profile page.
+"""Query helpers for expenses and the profile page.
 
 Pure data access: no Flask imports. Every helper opens its own connection
 through get_db() and closes it before returning.
@@ -6,6 +6,21 @@ through get_db() and closes it before returning.
 from datetime import datetime
 
 from database.db import get_db
+
+
+def insert_expense(user_id, amount, category, date, description):
+    """Insert one expense for this user and return its new id."""
+    conn = get_db()
+    try:
+        cur = conn.execute(
+            "INSERT INTO expenses (user_id, amount, category, date, description) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (user_id, amount, category, date, description),
+        )
+        conn.commit()
+        return cur.lastrowid
+    finally:
+        conn.close()
 
 
 def get_user_by_id(user_id):

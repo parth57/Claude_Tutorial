@@ -1,0 +1,139 @@
+/* static/css/analytics.css
+ * Analytics "coming soon" page. Classes use the an- prefix.
+ * Spacing on the 8px grid; colors come from the variables in style.css.
+ */
+
+.an-page {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 64px 24px 80px;
+    display: flex;
+    justify-content: center;
+}
+
+.an-card {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 720px;
+    padding: 56px 48px 64px;
+    background: var(--paper-card);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03), 0 16px 40px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+/* Soft quarter circles in the top-right and bottom-left corners */
+.an-corner {
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--paper-warm), var(--paper));
+    opacity: 0.7;
+    pointer-events: none;
+}
+.an-corner--top { top: -80px; right: -80px; }
+.an-corner--bottom { bottom: -80px; left: -80px; }
+
+/* Icon tile */
+.an-icon {
+    width: 128px;
+    height: 128px;
+    border-radius: 24px;
+    background: linear-gradient(145deg, #3a564c, var(--accent) 55%, #12301d);
+    box-shadow: 0 12px 24px rgba(26, 71, 42, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    margin-bottom: 40px;
+}
+.an-icon-svg { width: 56px; height: 56px; stroke-width: 2.25; }
+
+/* Badge */
+.an-badge {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 999px;
+    background: linear-gradient(145deg, #3a564c, var(--accent));
+    box-shadow: 0 8px 16px rgba(26, 71, 42, 0.2);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+}
+
+.an-title {
+    font-family: var(--font-body);
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+}
+
+.an-text {
+    max-width: 440px;
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    margin-bottom: 48px;
+}
+
+/* Animated dots */
+.an-dots {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+.an-dots span {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #3a564c;
+    animation: an-pulse 1.4s ease-in-out infinite;
+}
+.an-dots span:nth-child(2) { animation-delay: 0.2s; }
+.an-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes an-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .an-dots span { animation: none; }
+}
+
+.an-note {
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+}
+
+/* Faint highlight along the bottom edge */
+.an-glow {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 240px;
+    height: 2px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.12), transparent);
+}
+
+@media (max-width: 600px) {
+    .an-page { padding: 32px 16px 48px; }
+    .an-card { padding: 40px 24px 48px; }
+    .an-icon { width: 96px; height: 96px; border-radius: 20px; margin-bottom: 32px; }
+    .an-icon-svg { width: 44px; height: 44px; }
+    .an-title { font-size: 2rem; }
+    .an-text { font-size: 1rem; }
+}

@@ -88,10 +88,16 @@
 
     <div class="pf-grid">
         <section class="pf-card pf-section">
-            <h2 class="pf-section-title">
-                <i data-lucide="list" class="pf-icon-md" aria-hidden="true"></i>
-                Recent transactions
-            </h2>
+            <div class="pf-section-head">
+                <h2 class="pf-section-title">
+                    <i data-lucide="list" class="pf-icon-md" aria-hidden="true"></i>
+                    Recent transactions
+                </h2>
+                <a href="{{ url_for('add_expense') }}" class="pf-add-btn">
+                    <i data-lucide="plus" class="pf-icon-sm" aria-hidden="true"></i>
+                    Add Expense
+                </a>
+            </div>
             {% if transactions %}
             <div class="pf-table-wrap">
                 <table class="pf-table">
