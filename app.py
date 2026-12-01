@@ -191,6 +191,13 @@ def profile():
     )
 
 
+@app.route("/analytics")
+def analytics():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+    return render_template("analytics.html")
+
+
 @app.template_filter("inr")
 def format_inr(amount):
     """Format a number as rupees with Indian digit grouping, e.g. ₹1,23,456.00."""
