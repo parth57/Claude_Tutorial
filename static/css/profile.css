@@ -247,6 +247,30 @@
 
 .pf-section { padding: 24px; }
 
+.pf-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.pf-section-head .pf-section-title { margin-bottom: 0; }
+
+.pf-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+.pf-add-btn:hover { background: var(--accent); }
+
 .pf-section-title {
     display: flex;
     align-items: center;

@@ -1,4 +1,5 @@
 import calendar
+import math
 import os
 import sqlite3
 from datetime import date, datetime
@@ -12,6 +13,7 @@ from database.queries import (
     get_recent_transactions,
     get_summary_stats,
     get_user_by_id,
+    insert_expense,
 )
 
 app = Flask(__name__)
@@ -20,6 +22,11 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
 with app.app_context():
     init_db()
     seed_db()
+
+EXPENSE_CATEGORIES = [
+    "Food", "Transport", "Bills", "Health", "Entertainment", "Shopping", "Other",
+]
+DESCRIPTION_MAX_LENGTH = 200
 
 
 # ------------------------------------------------------------------ #
@@ -230,9 +237,57 @@ def privacy():
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
 
-@app.route("/expenses/add")
+@app.route("/expenses/add", methods=["GET", "POST"])
 def add_expense():
-    return "Add expense — coming in Step 7"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    if request.method == "GET":
+        return render_template(
+            "add_expense.html",
+            categories=EXPENSE_CATEGORIES,
+            form={"date": date.today().isoformat()},
+        )
+
+    form = request.form
+    category = form.get("category", "")
+    description = form.get("description", "").strip()
+
+    error = None
+    try:
+        amount = float(form.get("amount", ""))
+    except ValueError:
+        amount = None
+    if amount is not None and not math.isfinite(amount):
+        amount = None  # reject "nan" / "inf", which float() accepts
+
+    if amount is None:
+        error = "Please enter a valid amount."
+    elif amount <= 0:
+        error = "Amount must be greater than 0."
+    elif category not in EXPENSE_CATEGORIES:
+        error = "Please choose a valid category."
+    elif _parse_iso_date(form.get("date")) is None:
+        error = "Please enter a valid date."
+    elif len(description) > DESCRIPTION_MAX_LENGTH:
+        error = f"Description must be {DESCRIPTION_MAX_LENGTH} characters or fewer."
+
+    if error:
+        return render_template(
+            "add_expense.html",
+            categories=EXPENSE_CATEGORIES,
+            form=form,
+            error=error,
+        )
+
+    insert_expense(
+        session["user_id"],
+        amount,
+        category,
+        form["date"],
+        description or None,
+    )
+    return redirect(url_for("profile"))
 
 
 @app.route("/expenses/<int:id>/edit")

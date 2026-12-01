@@ -20,6 +20,9 @@
             </a>
             <div class="nav-links">
                 {% if session.user_id %}
+                <a href="{{ url_for('add_expense') }}"
+                   class="{{ 'active' if request.endpoint == 'add_expense' }}"
+                   {% if request.endpoint == 'add_expense' %}aria-current="page"{% endif %}>Add Expense</a>
                 <a href="{{ url_for('analytics') }}"
                    class="{{ 'active' if request.endpoint == 'analytics' }}"
                    {% if request.endpoint == 'analytics' %}aria-current="page"{% endif %}>Analytics</a>
