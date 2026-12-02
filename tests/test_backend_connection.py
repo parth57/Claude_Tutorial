@@ -32,7 +32,7 @@ def test_transactions_demo_user_shape(demo_user_id):
     txns = get_recent_transactions(demo_user_id)
     assert len(txns) == 8
     for t in txns:
-        assert set(t.keys()) == {"date", "description", "category", "amount"}
+        assert set(t.keys()) == {"id", "date", "description", "category", "amount"}
         assert isinstance(t["amount"], float)
 
 

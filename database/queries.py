@@ -23,6 +23,44 @@ def insert_expense(user_id, amount, category, date, description):
         conn.close()
 
 
+def get_expense(expense_id, user_id):
+    """Return this user's expense as a dict, or None if missing or not theirs."""
+    conn = get_db()
+    try:
+        row = conn.execute(
+            "SELECT id, amount, category, date, description FROM expenses "
+            "WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if row is None:
+        return None
+    return {
+        "id": row["id"],
+        "amount": float(row["amount"]),
+        "category": row["category"],
+        "date": row["date"],
+        "description": row["description"],
+    }
+
+
+def update_expense(expense_id, user_id, amount, category, date, description):
+    """Update this user's expense. Return True if a row changed, else False."""
+    conn = get_db()
+    try:
+        cur = conn.execute(
+            "UPDATE expenses SET amount = ?, category = ?, date = ?, description = ? "
+            "WHERE id = ? AND user_id = ?",
+            (amount, category, date, description, expense_id, user_id),
+        )
+        conn.commit()
+        return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
 def get_user_by_id(user_id):
     """Return {"id", "name", "email", "member_since"} for this user, or None."""
     conn = get_db()
@@ -60,14 +98,14 @@ def _date_clause(date_from, date_to):
 def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     """Return up to `limit` of this user's expenses, newest first.
 
-    Each item is {"date", "description", "category", "amount"}, with date
+    Each item is {"id", "date", "description", "category", "amount"}, with date
     formatted for display (e.g. "26 Nov 2026").
     """
     clause, date_params = _date_clause(date_from, date_to)
     conn = get_db()
     try:
         rows = conn.execute(
-            "SELECT date, description, category, amount FROM expenses "
+            "SELECT id, date, description, category, amount FROM expenses "
             "WHERE user_id = ?" + clause + " ORDER BY date DESC, id DESC LIMIT ?",
             (user_id, *date_params, limit),
         ).fetchall()
@@ -76,6 +114,7 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
 
     return [
         {
+            "id": row["id"],
             "date": datetime.strptime(row["date"], "%Y-%m-%d").strftime("%d %b %Y"),
             "description": row["description"] or "",
             "category": row["category"],

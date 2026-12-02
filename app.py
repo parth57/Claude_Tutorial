@@ -4,16 +4,27 @@ import os
 import sqlite3
 from datetime import date, datetime
 
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from werkzeug.security import check_password_hash
 
 from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
 from database.queries import (
     get_category_breakdown,
+    get_expense,
     get_recent_transactions,
     get_summary_stats,
     get_user_by_id,
     insert_expense,
+    update_expense,
 )
 
 app = Flask(__name__)
@@ -65,6 +76,36 @@ def _date_presets(today):
          "date_from": _months_ago(today, 6).isoformat(), "date_to": today.isoformat()},
         {"key": "all", "label": "All Time", "date_from": None, "date_to": None},
     ]
+
+
+# ------------------------------------------------------------------ #
+# Expense form helpers                                                #
+# ------------------------------------------------------------------ #
+
+def _validate_expense_form(form):
+    """Validate add/edit expense form data. Return (amount, error_message)."""
+    category = form.get("category", "")
+    description = form.get("description", "").strip()
+
+    try:
+        amount = float(form.get("amount", ""))
+    except ValueError:
+        amount = None
+    if amount is not None and not math.isfinite(amount):
+        amount = None  # reject "nan" / "inf", which float() accepts
+
+    error = None
+    if amount is None:
+        error = "Please enter a valid amount."
+    elif amount <= 0:
+        error = "Amount must be greater than 0."
+    elif category not in EXPENSE_CATEGORIES:
+        error = "Please choose a valid category."
+    elif _parse_iso_date(form.get("date")) is None:
+        error = "Please enter a valid date."
+    elif len(description) > DESCRIPTION_MAX_LENGTH:
+        error = f"Description must be {DESCRIPTION_MAX_LENGTH} characters or fewer."
+    return amount, error
 
 
 # ------------------------------------------------------------------ #
@@ -252,25 +293,7 @@ def add_expense():
     form = request.form
     category = form.get("category", "")
     description = form.get("description", "").strip()
-
-    error = None
-    try:
-        amount = float(form.get("amount", ""))
-    except ValueError:
-        amount = None
-    if amount is not None and not math.isfinite(amount):
-        amount = None  # reject "nan" / "inf", which float() accepts
-
-    if amount is None:
-        error = "Please enter a valid amount."
-    elif amount <= 0:
-        error = "Amount must be greater than 0."
-    elif category not in EXPENSE_CATEGORIES:
-        error = "Please choose a valid category."
-    elif _parse_iso_date(form.get("date")) is None:
-        error = "Please enter a valid date."
-    elif len(description) > DESCRIPTION_MAX_LENGTH:
-        error = f"Description must be {DESCRIPTION_MAX_LENGTH} characters or fewer."
+    amount, error = _validate_expense_form(form)
 
     if error:
         return render_template(
@@ -290,9 +313,42 @@ def add_expense():
     return redirect(url_for("profile"))
 
 
-@app.route("/expenses/<int:id>/edit")
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
 def edit_expense(id):
-    return "Edit expense — coming in Step 8"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    expense = get_expense(id, user_id)
+    if expense is None:
+        abort(404)
+
+    if request.method == "GET":
+        return render_template(
+            "edit_expense.html",
+            categories=EXPENSE_CATEGORIES,
+            form=expense,
+            expense_id=id,
+        )
+
+    form = request.form
+    amount, error = _validate_expense_form(form)
+    if error:
+        return render_template(
+            "edit_expense.html",
+            categories=EXPENSE_CATEGORIES,
+            form=form,
+            expense_id=id,
+            error=error,
+        )
+
+    description = form.get("description", "").strip()
+    updated = update_expense(
+        id, user_id, amount, form["category"], form["date"], description or None
+    )
+    if not updated:
+        abort(404)
+    return redirect(url_for("profile"))
 
 
 @app.route("/expenses/<int:id>/delete")
