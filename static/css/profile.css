@@ -329,6 +329,12 @@
 .pf-table th:last-child,
 .pf-table td:last-child { padding-right: 24px; }
 
+.pf-edit-link {
+    color: var(--accent);
+    font-weight: 500;
+}
+.pf-edit-link:hover { text-decoration: underline; }
+
 .pf-table tbody tr:last-child td { border-bottom: none; }
 
 .pf-table tbody tr { transition: background-color 0.15s ease; }
