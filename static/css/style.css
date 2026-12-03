@@ -568,6 +568,21 @@ a { color: inherit; text-decoration: none; }
 
 .legal-container a:hover { color: var(--accent-2); }
 
+/* Delete action (profile transaction table) */
+.btn-delete {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin-left: 0.75rem;
+    color: var(--danger);
+    font-family: var(--font-body);
+    font-size: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+.btn-delete:hover,
+.btn-delete:focus-visible { text-decoration: underline; }
+
 /* ------------------------------------------------------------------ */
 /* Responsive                                                          */
 /* ------------------------------------------------------------------ */
